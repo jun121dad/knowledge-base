@@ -1,0 +1,14 @@
+# Quartz v5.5.0 使用 YAML 配置；在默认配置之上只覆盖站点信息。
+extends: default
+
+configuration:
+  pageTitle: "我的知识库"
+  baseUrl: "jun121dad.github.io/knowledge-base"
+  locale: "zh-CN"
+
+plugins:
+  # 默认的 CNAME 插件会把 baseUrl 的主机名写成 public/CNAME，
+  # 在 GitHub Pages 项目页上会被误当成自定义域名，导致站点无法访问。
+  # 只有绑定自定义域名时才需要重新启用。
+  - source: "@quartz-community/cname"
+    enabled: false
