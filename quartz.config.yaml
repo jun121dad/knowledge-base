@@ -5,6 +5,42 @@ configuration:
   pageTitle: "我的知识库"
   baseUrl: "jun121dad.github.io/knowledge-base"
   locale: "zh-CN"
+  theme:
+    fontOrigin: googleFonts
+    cdnCaching: true
+    typography:
+      header: Noto Sans SC
+      body: Noto Sans SC
+      code: IBM Plex Mono
+    colors:
+      lightMode:
+        light: "#f3efe6"
+        lightgray: "#e2dbd0"
+        gray: "#847c72"
+        darkgray: "#3a352f"
+        dark: "#1a1714"
+        secondary: "#8c3a30"
+        tertiary: "#6a4a30"
+        highlight: "rgba(140, 58, 48, 0.09)"
+        textHighlight: "#ead7a688"
+      darkMode:
+        light: "#12110f"
+        lightgray: "#2b2723"
+        gray: "#9b9186"
+        darkgray: "#d6cec3"
+        dark: "#f3eee6"
+        secondary: "#e4b39a"
+        tertiary: "#c4a078"
+        highlight: "rgba(228, 179, 154, 0.14)"
+        textHighlight: "#8a6a2e88"
+  fonts:
+    header:
+      name: Noto Sans SC
+      weights: [400, 500, 600, 700]
+    body:
+      name: Noto Sans SC
+      weights: [400, 500, 600]
+    code: IBM Plex Mono
 
 plugins:
   # 默认的 CNAME 插件会把 baseUrl 的主机名写成 public/CNAME，
@@ -12,3 +48,37 @@ plugins:
   # 只有绑定自定义域名时才需要重新启用。
   - source: "@quartz-community/cname"
     enabled: false
+  - source: "@quartz-community/tag-list"
+    enabled: true
+  - source: "@quartz-community/note-properties"
+    options:
+      hidePropertiesView: true
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        GitHub: https://github.com/jun121dad
+        Discord Community: null
+  - source: "@quartz-community/graph"
+    options:
+      localGraph:
+        depth: -1
+        scale: 1
+        repelForce: 0.42
+        centerForce: 0.55
+        linkDistance: 36
+        fontSize: 0.7
+        opacityScale: 1
+        showTags: false
+        focusOnHover: true
+        enableRadial: false
+      globalGraph:
+        depth: -1
+        scale: 1
+        repelForce: 0.22
+        centerForce: 0.4
+        linkDistance: 64
+        fontSize: 0.8
+        opacityScale: 4
+        showTags: false
+        focusOnHover: true
+        enableRadial: false

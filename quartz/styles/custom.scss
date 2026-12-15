@@ -1,3 +1,467 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// 暖纸底 + 朱砂点缀。中文优先走系统黑体，Google Fonts 可用时再换成 Noto Sans SC。
+:root {
+  --titleFont: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI",
+    "Microsoft YaHei", sans-serif;
+  --headerFont: var(--titleFont);
+  --bodyFont: var(--titleFont);
+  --codeFont: "IBM Plex Mono", "Sarasa Mono SC", "Cascadia Mono", ui-monospace, "SFMono-Regular",
+    Menlo, Consolas, monospace;
+}
+
+body {
+  background-color: var(--light);
+  background-image: radial-gradient(
+      880px 360px at 8% -6%,
+      color-mix(in srgb, var(--secondary) 14%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--lightgray) 55%, transparent), transparent 240px);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--secondary) 28%, transparent);
+}
+
+.page > #quartz-body {
+  .page-header,
+  .center > article {
+    max-width: 44rem;
+  }
+
+  @media all and not ($mobile) {
+    .page-header {
+      margin-top: 3.6rem;
+    }
+
+    .sidebar {
+      padding-top: 3.2rem;
+    }
+
+    .sidebar.left {
+      border-right: 1px solid var(--lightgray);
+    }
+  }
+}
+
+.page-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.35rem;
+
+  a {
+    color: var(--dark);
+    font-weight: 600;
+  }
+}
+
+.explorer {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.article-title {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  font-size: clamp(1.85rem, 3vw, 2.35rem);
+  margin-top: 0.15rem;
+  margin-bottom: 0;
+}
+
+.content-meta {
+  margin-top: 0.85rem;
+  color: var(--gray);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.breadcrumb-container {
+  margin-top: 0;
+  margin-bottom: 0.15rem;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.breadcrumb-element a,
+.breadcrumb-element p {
+  color: var(--gray);
+  font-weight: 500;
+}
+
+.page-header .tags {
+  margin: 0.9rem 0 0;
+  gap: 0.4rem;
+}
+
+.page-header a.internal.tag-link,
+.page-header span.tag-link {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--lightgray);
+  padding: 0.08rem 0.55rem;
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--gray);
+  line-height: 1.6;
+}
+
+.page-header a.internal.tag-link::before {
+  content: none;
+}
+
+.center > article {
+  h2 {
+    margin-top: 2.5rem;
+    margin-bottom: 0.85rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--lightgray);
+    font-size: 1.22rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    margin-top: 1.45rem;
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  > p:first-of-type {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--dark);
+  }
+
+  p,
+  li {
+    line-height: 1.85;
+  }
+
+  li {
+    margin: 0.28rem 0;
+  }
+
+  a.internal:not(.tag-link) {
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    font-weight: 500;
+    line-height: inherit;
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--secondary) 55%, transparent);
+  }
+}
+
+.table-container > table {
+  width: calc(100% - 0.25rem);
+  margin: 1.15rem 0;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--gray);
+  border-bottom: 1px solid var(--dark);
+  padding: 0.45rem 0.7rem 0.5rem;
+}
+
+td {
+  padding: 0.45rem 0.7rem;
+  vertical-align: top;
+}
+
+pre {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dark) 3.5%, var(--light));
+}
+
+:not(pre) > code {
+  background: color-mix(in srgb, var(--secondary) 7%, var(--lightgray));
+  border-radius: 2px;
+  padding: 0.05rem 0.32rem;
+  font-size: 0.86em;
+}
+
+blockquote {
+  margin: 1.4rem 0;
+  padding: 0.15rem 0 0.15rem 1rem;
+  border-left: 1px solid var(--secondary);
+  color: var(--dark);
+}
+
+.center > hr {
+  margin: 2.6rem 0 1rem;
+  height: 1px;
+  background: var(--lightgray);
+}
+
+footer {
+  opacity: 1;
+  margin-bottom: 3rem;
+  color: var(--gray);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+
+  a {
+    color: var(--gray);
+    font-weight: 500;
+    box-shadow: inset 0 -1px 0 var(--lightgray);
+  }
+
+  ul {
+    gap: 1.25rem;
+  }
+}
+
+.kb-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.45rem 0 0.2rem;
+  padding: 0.85rem 0 0.95rem;
+  background: transparent;
+  border-top: 1px solid var(--lightgray);
+  border-bottom: 1px solid var(--lightgray);
+
+  p {
+    margin: 0;
+    color: var(--gray);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    line-height: 1.45;
+  }
+
+  span {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--dark);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  @media all and ($mobile) {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+}
+
+body[data-slug="index"] {
+  .article-title {
+    font-size: clamp(2.15rem, 4.2vw, 2.9rem);
+    letter-spacing: -0.04em;
+
+    &::before {
+      content: "技术笔记  ·  项目复盘";
+      display: block;
+      margin-bottom: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      color: var(--secondary);
+    }
+  }
+
+  .center article > .markdown-preview-view > .el-p:first-child p {
+    max-width: 38rem;
+    font-size: 1.06rem;
+  }
+
+  // Quartz 把每块包进 .el-h2 / .el-ul，选择器不能写成 article 的直接子元素。
+  .center article h2 {
+    margin: 2.15rem 0 0.75rem;
+    padding: 0;
+    border: none;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--secondary);
+  }
+
+  .center article ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .center article li {
+    margin: 0;
+    padding: 1rem 1.05rem 0.95rem;
+    border: 1px solid var(--lightgray);
+    background: color-mix(in srgb, var(--light) 86%, white);
+    list-style: none;
+
+    &::marker {
+      content: none;
+    }
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--secondary) 48%, var(--lightgray));
+    }
+
+    > p {
+      margin: 0;
+    }
+
+    > p:first-child a.internal {
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--dark);
+      box-shadow: none;
+    }
+
+    > p + p {
+      margin-top: 0.38rem;
+      color: var(--gray);
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+  }
+
+  .markdown-preview-view > .el-ul:last-child > ul {
+    grid-template-columns: 1fr 1fr;
+
+    @media all and ($mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.graph > h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--secondary);
+}
+
+.graph > .graph-outer {
+  height: 300px;
+  margin: 0.2rem 0 0;
+  border-radius: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.graph > .graph-outer > .graph-container {
+  width: 100%;
+  height: 100%;
+}
+
+body[data-slug="关于我"] {
+  .center article h2 {
+    margin: 2.15rem 0 0.75rem;
+    padding: 0;
+    border: none;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--secondary);
+  }
+
+  .center article ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .center article li {
+    margin: 0;
+    padding: 1rem 1.05rem 0.95rem;
+    border: 1px solid var(--lightgray);
+    background: color-mix(in srgb, var(--light) 86%, white);
+    list-style: none;
+
+    > p {
+      margin: 0;
+    }
+
+    > p:first-child a.internal {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--dark);
+      box-shadow: none;
+    }
+
+    > p + p {
+      margin-top: 0.38rem;
+      color: var(--gray);
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+  }
+}
+
+body[data-slug="关于我"] .article-title::before {
+  content: "个人";
+  display: block;
+  margin-bottom: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--secondary);
+}
+
+.graph > .graph-outer > .global-graph-icon {
+  border-radius: 0;
+  opacity: 0.62;
+}
+
+.graph > .global-graph-outer {
+  background: color-mix(in srgb, var(--dark) 35%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.graph > .global-graph-outer > .global-graph-container {
+  border-radius: 0;
+  border-color: var(--lightgray);
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--dark) 28%, transparent);
+}
+
+.graph-view.color-fill {
+  color: var(--gray);
+  opacity: 0.88;
+}
+
+.graph-view.color-fill-focused {
+  color: var(--secondary);
+  opacity: 1;
+}
+
+.graph-view.color-fill-tag {
+  color: var(--tertiary);
+  opacity: 0.9;
+}
+
+.graph-view.color-line {
+  color: var(--gray);
+  opacity: 0.42;
+}
+
+.graph-view.color-line-highlight {
+  color: var(--secondary);
+  opacity: 0.95;
+}
+
+.graph-view.color-text {
+  color: var(--dark);
+  opacity: 1;
+}
