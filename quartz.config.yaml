@@ -14,25 +14,25 @@ configuration:
       code: IBM Plex Mono
     colors:
       lightMode:
-        light: "#f3efe6"
-        lightgray: "#e2dbd0"
-        gray: "#847c72"
-        darkgray: "#3a352f"
-        dark: "#1a1714"
-        secondary: "#8c3a30"
-        tertiary: "#6a4a30"
-        highlight: "rgba(140, 58, 48, 0.09)"
-        textHighlight: "#ead7a688"
+        light: "#f3f1ec"
+        lightgray: "#d9d6ce"
+        gray: "#6f6c66"
+        darkgray: "#3f3d39"
+        dark: "#141414"
+        secondary: "#e23d12"
+        tertiary: "#141414"
+        highlight: "rgba(226, 61, 18, 0.08)"
+        textHighlight: "#e23d1288"
       darkMode:
-        light: "#12110f"
-        lightgray: "#2b2723"
-        gray: "#9b9186"
-        darkgray: "#d6cec3"
-        dark: "#f3eee6"
-        secondary: "#e4b39a"
-        tertiary: "#c4a078"
-        highlight: "rgba(228, 179, 154, 0.14)"
-        textHighlight: "#8a6a2e88"
+        light: "#111110"
+        lightgray: "#2c2c28"
+        gray: "#9a9a92"
+        darkgray: "#d4d2cb"
+        dark: "#f4f1ea"
+        secondary: "#ff5a2a"
+        tertiary: "#f4f1ea"
+        highlight: "rgba(255, 90, 42, 0.14)"
+        textHighlight: "#ff5a2a88"
   fonts:
     header:
       name: Noto Sans SC
@@ -46,8 +46,39 @@ plugins:
   # 默认的 CNAME 插件会把 baseUrl 的主机名写成 public/CNAME，
   # 在 GitHub Pages 项目页上会被误当成自定义域名，导致站点无法访问。
   # 只有绑定自定义域名时才需要重新启用。
+  - source: "@quartz-community/syntax-highlighting"
+    options:
+      theme:
+        light: github-dark
+        dark: github-dark
+      keepBackground: false
   - source: "@quartz-community/cname"
     enabled: false
+  - source: "@quartz-community/explorer"
+    enabled: false
+  - source: "@quartz-community/page-title"
+    enabled: false
+  - source: "@quartz-community/reader-mode"
+    enabled: false
+  - source: "@quartz-community/search"
+    layout:
+      position: header
+      priority: 10
+      group: null
+  - source: "@quartz-community/darkmode"
+    layout:
+      position: header
+      priority: 20
+      group: null
+  - source: "@quartz-community/breadcrumbs"
+    options:
+      rootName: "首页"
+      spacerSymbol: "/"
+  - source: "@quartz-community/table-of-contents"
+    layout:
+      position: right
+      priority: 30
+      condition: not-index
   - source: "@quartz-community/tag-list"
     enabled: true
   - source: "@quartz-community/note-properties"
@@ -82,3 +113,20 @@ plugins:
         showTags: false
         focusOnHover: true
         enableRadial: false
+layout:
+  byPageType:
+    content:
+      template: kb
+    folder:
+      template: kb
+      exclude:
+        - reader-mode
+    tag:
+      template: kb
+      exclude:
+        - reader-mode
+    "404":
+      positions:
+        beforeBody: []
+        left: []
+        right: []
