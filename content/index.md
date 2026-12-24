@@ -4,9 +4,9 @@ description: 公开的技术笔记与项目复盘。从项目能回到它依赖�
 ---
 
 <div class="kb-hero">
-<p class="kicker">PUBLIC INDEX</p>
+<p class="kicker">目录</p>
 <h1>做过的系统，<br>写成能复查的笔记。</h1>
-<p class="lede">每篇对着一个公开的项目。<br>写清用了什么、参数怎么定，以及后来证明站不住的地方。</p>
+<p class="lede">每篇对着一个项目。<br>写清用了什么、参数怎么定，以及后来证明站不住的地方。</p>
 </div>
 
 <div class="kb-index">

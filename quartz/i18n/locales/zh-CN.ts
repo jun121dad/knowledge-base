@@ -67,17 +67,17 @@ export default {
     },
     error: {
       title: "无法找到",
-      notFound: "私有笔记或笔记不存在。",
+      notFound: "这个地址没有对应的公开页面。",
       home: "返回首页",
     },
     folderContent: {
       folder: "文件夹",
-      itemsUnderFolder: ({ count }) => `此文件夹下有${count}条笔记。`,
+      itemsUnderFolder: ({ count }) => `共 ${count} 篇。`,
     },
     tagContent: {
       tag: "标签",
       tagIndex: "标签索引",
-      itemsUnderTag: ({ count }) => `此标签下有${count}条笔记。`,
+      itemsUnderTag: ({ count }) => `共 ${count} 篇。`,
       showingFirst: ({ count }) => `显示前${count}个标签。`,
       totalTags: ({ count }) => `总共有${count}个标签。`,
     },

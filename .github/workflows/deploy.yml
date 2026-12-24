@@ -44,6 +44,8 @@ jobs:
         run: node ./quartz/patch-graph.mjs
       - name: Install Quartz plugins
         run: node ./quartz/bootstrap-cli.mjs plugin install
+      - name: Patch listing locale
+        run: node ./quartz/patch-locale.mjs
       - name: Build Quartz
         run: node ./quartz/bootstrap-cli.mjs build
       - name: Upload artifact

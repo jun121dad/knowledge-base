@@ -137,8 +137,11 @@ body {
   &::after {
     content: "Ctrl K";
     margin-left: 8px;
+    padding: 1px 5px;
+    border: 1px solid var(--lightgray);
     color: var(--gray);
-    font-size: 11px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
   }
 }
 
@@ -162,11 +165,11 @@ body {
 
 .breadcrumb-container {
   margin: 0 0 18px;
-  gap: 0.35rem;
+  gap: 0.45rem;
   font-family: var(--codeFont);
   font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .breadcrumb-element p,
@@ -177,10 +180,10 @@ body {
 
 .article-title {
   margin: 0;
-  font-size: 64px;
-  line-height: 1.05;
+  font-size: clamp(34px, 4vw, 48px);
+  line-height: 1.18;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 
 body:not([data-slug="index"]) .page-header .popover-hint {
@@ -190,15 +193,47 @@ body:not([data-slug="index"]) .page-header .popover-hint {
 }
 
 .content-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.7rem;
   margin-top: 1.15rem;
   color: var(--gray);
   font-family: var(--codeFont);
   font-size: 12px;
 }
 
+.content-meta time {
+  margin-right: 0;
+}
+
+.content-meta time + span::before {
+  content: "·";
+  margin-right: 0.7rem;
+  color: var(--lightgray);
+}
+
 .page-header .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0;
   margin: 0.7rem 0 0;
-  gap: 0.7rem;
+  padding: 0;
+}
+
+.page-header .tags li {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  list-style: none;
+}
+
+.page-header .tags li + li::before {
+  content: "·";
+  margin: 0 0.55rem;
+  color: var(--lightgray);
+  font-family: var(--codeFont);
+  font-size: 12px;
 }
 
 .page-header a.internal.tag-link,
@@ -292,7 +327,13 @@ blockquote {
 }
 
 footer {
+  width: calc(100% - 96px);
+  min-width: 0;
+  max-width: none;
   margin: 0 48px 2.5rem;
+  padding-top: 18px;
+  border-top: 1px solid var(--lightgray);
+  box-sizing: border-box;
   color: var(--gray);
   font-family: var(--codeFont);
   font-size: 12px;
@@ -313,7 +354,7 @@ footer {
   font-weight: 400;
 
   &::before {
-    content: "GRAPH · 当前页";
+    content: "关系图谱";
     font-family: var(--codeFont);
     font-size: 11px;
     letter-spacing: 0.12em;
@@ -338,8 +379,7 @@ footer {
 }
 
 .graph > .graph-outer > .global-graph-icon {
-  opacity: 0.45;
-  border-radius: 0;
+  display: none;
 }
 
 .backlinks {
@@ -386,6 +426,10 @@ button.toc-header h3 {
   font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--gray);
+}
+
+button.toc-header svg {
+  display: none;
 }
 
 ul.toc-content.overflow {
@@ -547,6 +591,16 @@ body[data-slug="projects/index"] .content-meta {
     font-size: 15px;
     font-weight: 400;
   }
+
+  &:hover strong,
+  &:focus-visible strong {
+    color: var(--secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 4px;
+  }
 }
 
 body[data-slug="index"] {
@@ -678,6 +732,163 @@ body[data-slug="index"] {
   }
 }
 
+.heading-collapse-indicator,
+.heading-anchor,
+a.anchor {
+  display: none;
+}
+
+.center > article {
+  overflow-x: auto;
+}
+
+.center > article table {
+  width: max-content;
+  min-width: 100%;
+  margin: 0.4rem 0 1.2rem;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.center > article .table-container {
+  margin: 0.2rem 0 1.1rem;
+}
+
+.center > article th,
+.center > article td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--lightgray);
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: baseline;
+  font-size: 12px;
+}
+
+.center > article th {
+  color: var(--gray);
+  font-family: var(--codeFont);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.center > article ul,
+.center > article ol {
+  padding-left: 1.15rem;
+}
+
+.center > article li + li {
+  margin-top: 0.35rem;
+}
+
+figure[data-rehype-pretty-code-figure] {
+  position: relative;
+  margin: 0 0 1.15rem;
+}
+
+.clipboard-button {
+  opacity: 0;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+}
+
+figure[data-rehype-pretty-code-figure]:hover .clipboard-button,
+pre:hover .clipboard-button,
+.clipboard-button:focus-visible {
+  opacity: 0.85;
+}
+
+.page-listing .section h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.page-listing .section-li .section {
+  display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr);
+  gap: 6px 18px;
+  align-items: baseline;
+}
+
+.page-listing .meta {
+  margin: 0;
+}
+
+.page-listing .tags {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  margin: 0;
+  padding: 0;
+}
+
+.page-listing a.internal.tag-link {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--gray);
+  font-family: var(--codeFont);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.page-listing a.internal.tag-link::before {
+  content: none;
+}
+
+.tag-content .page-listing > p,
+.page-listing > p {
+  color: var(--gray);
+  font-family: var(--codeFont);
+  font-size: 12px;
+}
+
+.page-listing .desc,
+.tag-content p,
+.folder-content p {
+  color: var(--gray);
+}
+
+.search-container {
+  background: color-mix(in srgb, var(--light) 72%, transparent);
+}
+
+.search-container .search-space {
+  border: 1px solid var(--lightgray);
+  border-radius: 0;
+  background: var(--light);
+  box-shadow: none;
+}
+
+.search-container input {
+  font-family: var(--bodyFont);
+}
+
+.search-container .result-card {
+  border-radius: 0;
+}
+
+.page[data-frame="minimal"] h1 {
+  margin: 0 0 0.8rem;
+  font-size: 40px;
+  letter-spacing: -0.03em;
+}
+
+.page[data-frame="minimal"] p {
+  color: var(--gray);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
 @media all and ($tablet) {
   .kb-stage {
     grid-template-columns: minmax(0, 1fr);
@@ -732,9 +943,12 @@ body[data-slug="index"] {
   }
 
   .kb-hero h1,
-  body[data-slug="index"] .center article .kb-hero h1,
-  .article-title {
+  body[data-slug="index"] .center article .kb-hero h1 {
     font-size: 40px;
+  }
+
+  .article-title {
+    font-size: 32px;
   }
 
   .search > .search-button::after {
@@ -759,6 +973,9 @@ body[data-slug="index"] {
   }
 
   footer {
+    width: calc(100% - 32px);
+    min-width: 0;
+    max-width: none;
     margin: 0 16px 2rem;
   }
 
