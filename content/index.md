@@ -20,3 +20,5 @@ description: 公开的技术笔记与项目复盘。从项目能回到它依赖�
 <a class="kb-row" href="./notes/slam-与导航"><span class="num">08</span><span class="kind">笔记</span><strong>SLAM 与导航</strong><span class="desc">窄视场下先关掉扫描匹配。</span></a>
 <a class="kb-row" href="./notes/前沿探索算法"><span class="num">09</span><span class="kind">笔记</span><strong>前沿探索算法</strong><span class="desc">深度转激光，再按增益打分。</span></a>
 </div>
+
+<p class="kb-more"><a href="./关于我">关于我</a> · 这些笔记是谁写的，以及项目和笔记怎么对照着读。</p>

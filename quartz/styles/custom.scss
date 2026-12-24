@@ -28,6 +28,39 @@ body {
   }
 }
 
+.kb-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 20;
+  pointer-events: none;
+
+  span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--secondary);
+  }
+}
+
+.kb-skip {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  z-index: 30;
+  background: var(--dark);
+  color: var(--light);
+  padding: 6px 10px;
+  text-decoration: none;
+  font-size: 13px;
+
+  &:focus {
+    top: 8px;
+  }
+}
+
 .kb-bar {
   height: 72px;
   display: flex;
@@ -99,6 +132,13 @@ body {
   p {
     margin: 0;
     color: var(--gray);
+  }
+
+  &::after {
+    content: "Ctrl K";
+    margin-left: 8px;
+    color: var(--gray);
+    font-size: 11px;
   }
 }
 
@@ -381,6 +421,84 @@ ul.toc-content.overflow {
   margin-top: 28px;
 }
 
+.kb-more {
+  margin: 28px 0 0;
+  color: var(--gray);
+  font-size: 15px;
+
+  a {
+    color: var(--dark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+body:has(.kb-index) .page-listing {
+  display: none;
+}
+
+body[data-slug="notes/index"] .content-meta,
+body[data-slug="projects/index"] .content-meta {
+  display: none;
+}
+
+.kb-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--lightgray);
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--dark);
+    text-decoration: none;
+  }
+
+  span {
+    font-family: var(--codeFont);
+    font-size: 12px;
+    color: var(--secondary);
+  }
+
+  strong {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .kb-pager-next {
+    text-align: right;
+    align-items: flex-end;
+  }
+}
+
+.kb-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 15;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  font-family: var(--codeFont);
+  font-size: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.page[data-frame="minimal"] {
+  max-width: 760px;
+  padding: 72px 24px;
+}
+
+.page[data-frame="minimal"] a {
+  color: var(--secondary);
+}
+
 .center > article a.kb-row.internal,
 .kb-row {
   display: grid;
@@ -613,6 +731,19 @@ body[data-slug="index"] {
   body[data-slug="index"] .center article .kb-hero h1,
   .article-title {
     font-size: 40px;
+  }
+
+  .search > .search-button::after {
+    content: none;
+  }
+
+  .kb-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .kb-pager .kb-pager-next {
+    text-align: left;
+    align-items: flex-start;
   }
 
   .kb-row {

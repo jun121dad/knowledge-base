@@ -87,6 +87,8 @@ plugins:
   - source: "@quartz-community/footer"
     options:
       links:
+        笔记: https://jun121dad.github.io/knowledge-base/notes
+        项目: https://jun121dad.github.io/knowledge-base/projects
         GitHub: https://github.com/jun121dad
         Discord Community: null
   - source: "@quartz-community/graph"
