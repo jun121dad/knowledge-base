@@ -1,6 +1,6 @@
 ---
 title: UAV-DetTrack 无人机检测跟踪
-description: VisDrone 上的 YOLOv8 检测与 ByteTrack 跟踪，960 高精度版本对照 640 轻量基线。
+description: VisDrone 上的 YOLOv8 检测与 ByteTrack 跟踪。高精度配置为 YOLOv8s 加 960 输入，轻量基线为 YOLOv8n 加 640 输入。
 tags:
   - 项目档案
   - 目标检测
@@ -11,72 +11,78 @@ created: 2026-12-10
 
 ## 背景
 
-UAV-DetTrack 面向 VisDrone 航拍场景，完成目标检测与多目标跟踪。该场景机位较高，目标尺度小、分布密集，遮挡与运动模糊较为常见。直接使用在通用数据集上预训练的检测模型时，检测框的稳定性不足。
-
-项目以 YOLOv8 系列完成检测，以 ByteTrack 完成跟踪。训练配置包括输入分辨率为 960 的高精度版本，以及输入分辨率为 640 的轻量基线，用于比较检测精度、模型体积与部署成本。代码在本地开发，尚未公开托管。
+UAV-DetTrack 在 VisDrone 航拍数据上做目标检测和多目标跟踪。画面里目标小、数量多，遮挡也常见。项目用 YOLOv8 出检测框，用 ByteTrack 把框连成轨迹。训练保留两套配置：YOLOv8s 配 960 输入，以及 YOLOv8n 配 640 输入。代码在本地，没有公开仓库。
 
 ## 技术栈
 
-- 检测：YOLOv8s / YOLOv8n（Ultralytics）
-- 跟踪：ByteTrack
-- 数据：VisDrone DET，10 类航拍目标
-- 训练环境：Python 3.14、PyTorch 2.6.0 + CUDA 12.4、Ultralytics 8.4.177，RTX 4070 Laptop 8 GB
-- 部署：ONNX / TensorRT / OpenVINO / TorchScript 导出
+- 检测：YOLOv8s / YOLOv8n（Ultralytics 8.4.177）
+- 跟踪：ByteTrack，参数在 `configs/bytetrack_uav.yaml`
+- 数据：VisDrone DET，10 类；跟踪验证用 VisDrone MOT val 的 7 个序列
+- 当前环境：Python 3.14、PyTorch 2.14.0+cu130、Ultralytics 8.4.177，RTX 4070 Laptop 8 GB
+- 导出：`export_engine.py` 可导出 ONNX、TensorRT engine、OpenVINO、TorchScript
 - 语言：Python
+
+`utils/compat.py` 在导入 Ultralytics 之前处理两件事：当前环境里 `torch.__version__` 可能不是字符串，脚本用已安装包的版本号补回去；PyTorch 2.6 之后默认 `weights_only=True`，加载自训练权重会失败，因此对 `torch.load` 补上 `weights_only=False`。这个补丁只用于本项目自己的权重。
 
 ## 数据与训练
 
-VisDrone 原始标注首先转换为 YOLO 格式，再按训练集、验证集与测试集组织。数据配置位于 `configs/visdrone.yaml`，覆盖 10 类：pedestrian、person、bicycle、car、van、truck、bus、motor、tricycle、awning-tricycle。
+`prepare_visdrone.py` 把 VisDrone DET 的原始标注转成 YOLO 格式。转换时丢掉 `score=0` 的忽略框，以及 ignored、others 两类；框会裁到图像范围内，裁完面积为 0 的框也丢掉。输出在 `data/yolofmt`，图片默认做软链接，失败时改为复制。
 
-两组实验的主要差异在于模型规模与输入分辨率：
+数据配置是 `configs/visdrone.yaml`，10 类依次为 pedestrian、person、bicycle、car、van、truck、bus、motor、tricycle、awning-tricycle。
+
+两组实验的差别在模型、输入分辨率和 batch：
 
 | 实验 | 模型 / 输入 | Batch | 最佳轮 | Precision | Recall | mAP@50 | mAP@50-95 | best.pt |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | exp-3 | YOLOv8s / 960 | 8 | 84 | 61.32% | 48.82% | 51.14% | 30.16% | 22.6 MB |
 | exp-2 | YOLOv8n / 640 | 16 | 81 | 46.92% | 34.65% | 34.18% | 18.86% | 6.5 MB |
 
-表中指标取自 `results.csv` 中 mAP@50 最高的轮次：exp-3 为第 84 轮，exp-2 为第 81 轮。按照 Ultralytics 的 fitness 规则（0.1 × mAP@50 + 0.9 × mAP@50-95），上述轮次亦分别为两组实验的 fitness 最高点，与 `best.pt` 的保存逻辑一致。README 中的 51.1 / 30.2 与 34.2 与本表一致，差异仅在有效数字。
+指标取自各自 `results.csv` 里 mAP@50 最高的一行。exp-3 是第 84 轮，mAP@50-95 为 0.30155；exp-2 是第 81 轮。按 Ultralytics 的 fitness（0.1 × mAP@50 + 0.9 × mAP@50-95）计算，这两组的最高点也分别落在第 84 轮和第 81 轮，和 `best.pt` 的保存规则一致。
 
-由 exp-2 至 exp-3，mAP@50 提升 17.0 个百分点，相对提升 49.6%；mAP@50-95 提升 11.3 个百分点。相应代价是 `best.pt` 由 6.5 MB 增至 22.6 MB，约为 3.5 倍。
+`best.pt` 的文件大小按 10^6 字节计：exp-3 为 22,552,810 字节，exp-2 为 6,498,410 字节。exp-3 的 mAP@50 比 exp-2 高 16.96 个百分点，相对高 49.6%；mAP@50-95 高 11.30 个百分点。权重大小约为 3.5 倍。
 
-训练统一进行 100 个 epoch，`patience=20`，`close_mosaic=10`。两组采用相同的数据增强：mosaic 1.0、mixup 0.1、degrees 5、translate 0.1、scale 0.5、fliplr 0.5；主要差异为模型、输入尺寸与 batch。达到最佳轮次的累计训练时间约为 4.8 小时，exp-2 约为 1.7 小时。
+两组都训练 100 轮，`patience=20`，`close_mosaic=10`，`seed=0`。增强相同：mosaic 1.0、mixup 0.1、degrees 5、translate 0.1、scale 0.5、fliplr 0.5，HSV 为 0.015 / 0.7 / 0.4。到最佳轮时，exp-3 累计约 4.8 小时，exp-2 累计约 1.7 小时。跑满 100 轮后，`results.csv` 记录的累计时间分别约为 5.5 小时和 2.1 小时。
 
-实验未进行严格的单变量消融，因此不能将全部提升单独归因于 960 输入或模型容量。更准确的结论是：更大的模型、更高的输入分辨率，以及相应的训练配置共同形成了上述结果。
+两组同时改了模型、输入尺寸和 batch，日志里的差距不能单独记到其中一项上。
+
+`train_det.py` 的默认值已经是 YOLOv8s、960、batch 8。`eval_det.py` 的默认 `imgsz` 仍是 640，评估 exp-3 时要显式传入 `--imgsz 960`。
 
 ## 系统结构
 
 ```
-VisDrone 标注 / 视频 / 摄像头
+VisDrone 标注 / 视频 / 摄像头 / MOT 序列
         │
         ▼
-prepare_visdrone.py   标注转 YOLO 格式
+prepare_visdrone.py    标注转 YOLO 格式
         │
         ▼
-train_det.py          YOLOv8 训练
+train_det.py           YOLOv8 训练
         │
         ▼
-eval_det.py           mAP / P / R 评估
+eval_det.py            mAP / Precision / Recall
         │
         ▼
-track.py              ByteTrack 多目标跟踪
+track.py               单路 ByteTrack
+batch_track.py         MOT val 全部序列
         │
-        ├──► run_demo.py        实时可视化与功能开关
-        └──► export_engine.py   ONNX / TensorRT / OpenVINO / TorchScript
+        ├──► run_demo.py         检测，或检测加跟踪
+        ├──► run_demo_n640.py    轻量演示，默认 exp-2 与 640
+        └──► export_engine.py    ONNX / TensorRT / OpenVINO / TorchScript
 ```
 
-检测与跟踪相互分离：检测器逐帧输出目标框，ByteTrack 依据高分框与低分框执行两阶段关联。`track.py` 支持视频、图片序列与摄像头输入；当输入为 VisDrone MOT 目录时，会自动查找 `img1` 子目录。
+检测和跟踪分开跑。检测器逐帧出框，ByteTrack 先用高分框匹配，再用低分框做第二次关联。`track.py` 接受视频、图片目录和摄像头编号。输入若是带 `img1` 的 MOT 序列目录，脚本会改去读 `img1`。`stream=True`，长视频按帧消费。
 
-跟踪参数位于 `configs/bytetrack_uav.yaml`：高分阈值 0.5、低分阈值 0.1、新轨迹阈值 0.6、轨迹缓冲 30 帧、匹配阈值 0.8，并开启 `fuse_score`。低分框不会直接丢弃，而是用于将短时遮挡或漏检的目标重新关联到已有轨迹。
+`configs/bytetrack_uav.yaml` 的参数是：高分阈值 0.5，低分阈值 0.1，新轨迹阈值 0.6，轨迹缓冲 30 帧，匹配阈值 0.8，`fuse_score` 开启。
 
-目前已在 7 个 VisDrone MOT 序列上完成跟踪验证，输出保存在 `runs/detect/track_uav...`。跟踪结果仅经过可视化检查，尚未计算 MOTA、IDF1 等定量指标，相应评估脚本尚未实现。
+`batch_track.py` 遍历 MOT val 的序列目录。每个序列重新创建模型，避免上一段的跟踪状态带到下一段。当前 `runs/detect` 下有 7 个 `track_uav...` 输出目录，和这 7 个序列一一对应。输出里有画框结果；脚本默认同时写逐帧 txt。这些结果做过可视化检查。仓库里没有 MOTA、IDF1 的计算脚本。
 
-## 关键设计
+## 演示与导出
 
-1. **以 960 输入处理小目标。** 航拍目标在 640 输入下往往仅余十余像素，提升至 960 后，小目标召回更为关键。该选择对应 exp-3 的精度提升，同时提高了训练与推理成本。
-2. **保留 640 轻量基线。** exp-2 并非失败配置，而是部署侧的下界：6.5 MB 权重更适合边缘设备，并为精度与体积之间的取舍提供可量化参照。
-3. **ByteTrack 的低分框回收。** 无人机画面中，目标常被建筑、树木或其他目标短时遮挡。仅使用高分框会使轨迹频繁中断，低分框的二次匹配可减少此类 ID 切换。
-4. **导出链路完整。** `export_engine.py` 支持 ONNX、TensorRT engine、OpenVINO 与 TorchScript，参数包含 FP16 与 INT8；INT8 需要校准数据。机载端 `run_uav.py` 默认加载 ONNX，目标帧率为 30 FPS，面向 Jetson / RK3588 一类平台。
-5. **演示程序中的自适应实验。** `run_demo.py` 提供自适应分辨率、自适应置信度、切片显示与 ReID 开关：目标数量较多时切换至 960，较少时回到 640；置信度阈值按目标密度在 0.35 / 0.25 / 0.15 之间调整；目标密集时显示 2×2 切片框；ReID 对丢失轨迹的 ROI 做二次检测尝试。
+`run_demo.py` 对视频或摄像头做逐帧检测。加上 `--track` 后走 ByteTrack。左上角统计板显示当前帧目标总数、数量最多的 5 类、跟踪 ID 数和累计平均 FPS。`--save` 把画框后的画面写成 mp4。`--no-display` 用于不弹窗的运行。默认权重是 exp-3 的 `best.pt`，默认输入 960，默认置信度 0.25。
+
+`run_demo_n640.py` 复用同一套循环，只把默认权重换成 exp-2，默认输入换成 640。
+
+`export_engine.py` 支持 `onnx`、`engine`、`openvino`、`torchscript`。`--half` 与 `--int8` 不能一起用；INT8 需要校准数据。脚本默认 `imgsz` 为 640，导出 960 模型时要传入 `--imgsz 960`。仓库里没有单独的机载推理脚本。
 
 ## 工程入口
 
@@ -86,6 +92,15 @@ python scripts/track.py \
   --weights runs/detect/exp-3/weights/best.pt \
   --source demo.mp4 --imgsz 960 --save
 
+# MOT 验证集批量跟踪
+python scripts/batch_track.py \
+  --weights runs/detect/exp-3/weights/best.pt --imgsz 960
+
+# 演示：检测加跟踪
+python scripts/run_demo.py \
+  --weights runs/detect/exp-3/weights/best.pt \
+  --source demo.mp4 --track --save output.mp4
+
 # 导出 ONNX
 python scripts/export_engine.py \
   --weights runs/detect/exp-3/weights/best.pt \
@@ -94,22 +109,17 @@ python scripts/export_engine.py \
 
 ## 结果与边界
 
-检测链路是本项目中完成度最高的部分：数据转换、训练、评估、跟踪与导出均有独立脚本，指标与权重能够对应。
+检测这条链路可以从标注转换跑到训练、评估和权重导出。两组实验的指标能对上 `results.csv` 和 `best.pt`。
 
-以下边界需要明确说明：
+还缺这些记录：
 
-- **尚未进行 MOT 定量评估。** 跟踪仅验证了流程可运行，未计算 MOTA / IDF1，也未与 SORT、BoT-SORT 进行对比。
-- **缺少统一的 FPS 基准。** README 提到推理速度较快，但项目未保留标准化的延迟记录，因此此处不给出具体帧率。
-- **缺少严格消融。** exp-2 与 exp-3 同时改变了模型、输入尺寸与 batch，增益无法拆分为单变量贡献。
-- **演示程序中的自适应功能仍为原型。** `--adaptive` 与 `--track` 在当前主循环中为互斥分支，不能同时启用；SAHI 目前仅绘制切片框，尚未对每个切片完成推理与融合；ReID 仅记录丢失轨迹的 ID，ROI 二次检测尚未闭环。
-- **机载端尚未进行飞行验证。** `run_uav.py` 是面向 Jetson / RK3588 的推理原型，尚未经过实际飞行验证。
-
-上述限制不影响检测与跟踪主链路的可复现性，但仍是后续工程化需要补齐的部分。
+- 跟踪没有 MOTA、IDF1，也没有和 SORT、BoT-SORT 的对照表。
+- 演示程序会打印当次运行的平均 FPS。仓库里没有固定输入、固定权重的延迟表。
+- 两组实验同时改了模型、分辨率和 batch。
+- 导出脚本能生成部署格式。当前代码停在导出，没有后续的机载运行记录。
 
 ## 复盘
 
-数据转换、训练、评估、跟踪与导出均有独立脚本，可以重复执行。精度版本与轻量版本均予以保留，比较模型时除 mAP 外，也可对照权重体积。
+数据转换、训练、评估、单路跟踪、批量跟踪、演示和导出都有对应脚本。比较两套权重时，可以同时看 mAP 和文件大小。
 
-后续工作顺序较为明确：首先补充 MOT 评估，使跟踪结果具备可比较的定量指标；其次完成 SAHI 的切片推理与 NMS / WBF 融合；ReID 需要使用真正的外观嵌入，而不是仅保存轨迹 ID；最后补充 RTX 4070 与 Jetson 上的 FPS / 延迟基准，为机载部署给出可核对的运行边界。
-
-航拍小目标首先受分辨率限制。将输入由 640 提升至 960 后，mAP 上升，模型体积、训练时间与推理延迟也随之增加。报告结果时需要固定权重、轮次与评估口径，否则同一组实验可以得到多个不一致的数字。
+后面若要补记录，先给 7 个 MOT 序列算跟踪指标，再在固定视频上分别测 exp-2 与 exp-3 的耗时。报告数字时固定权重、轮次和评估时的 `imgsz`。`eval_det.py` 与 `export_engine.py` 的默认输入都是 640，和 exp-3 的训练输入不一致。
