@@ -257,6 +257,7 @@ pre,
 figure[data-rehype-pretty-code-figure] > pre {
   margin: 0 0 1.15rem;
   background: #161616;
+  color: #f4f1ea;
   border: none;
   border-left: 3px solid var(--secondary);
   border-radius: 0;
@@ -264,7 +265,10 @@ figure[data-rehype-pretty-code-figure] > pre {
 }
 
 pre > code,
+pre code,
 figure[data-rehype-pretty-code-figure] pre > code {
+  color: #f4f1ea;
+  background: transparent;
   font-size: 13.5px;
   line-height: 1.7;
 }
