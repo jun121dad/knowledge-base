@@ -18,7 +18,7 @@ UAV-DetTrack 在 VisDrone 航拍数据上做目标检测和多目标跟踪。画
 - 检测：YOLOv8s / YOLOv8n（Ultralytics 8.4.177）
 - 跟踪：ByteTrack，参数在 `configs/bytetrack_uav.yaml`
 - 数据：VisDrone DET，10 类；跟踪验证用 VisDrone MOT val 的 7 个序列
-- 当前环境：Python 3.14、PyTorch 2.14.0+cu130、Ultralytics 8.4.177，RTX 4070 Laptop 8 GB
+- 训练环境：Python 3.14、PyTorch 2.6.0 + CUDA 12.4、Ultralytics 8.4.177，RTX 4070 Laptop 8 GB
 - 导出：`export_engine.py` 可导出 ONNX、TensorRT engine、OpenVINO、TorchScript
 - 语言：Python
 
@@ -37,13 +37,13 @@ UAV-DetTrack 在 VisDrone 航拍数据上做目标检测和多目标跟踪。画
 | exp-3 | YOLOv8s / 960 | 8 | 84 | 61.32% | 48.82% | 51.14% | 30.16% | 22.6 MB |
 | exp-2 | YOLOv8n / 640 | 16 | 81 | 46.92% | 34.65% | 34.18% | 18.86% | 6.5 MB |
 
-指标取自各自 `results.csv` 里 mAP@50 最高的一行。exp-3 是第 84 轮，mAP@50-95 为 0.30155；exp-2 是第 81 轮。按 Ultralytics 的 fitness（0.1 × mAP@50 + 0.9 × mAP@50-95）计算，这两组的最高点也分别落在第 84 轮和第 81 轮，和 `best.pt` 的保存规则一致。
+表中指标取自 `results.csv` 中 mAP@50 最高的轮次：exp-3 为第 84 轮，exp-2 为第 81 轮。按照 Ultralytics 的 fitness 规则（0.1 × mAP@50 + 0.9 × mAP@50-95），上述轮次亦分别为两组实验的 fitness 最高点，与 `best.pt` 的保存逻辑一致。README 中的 51.1 / 30.2 与 34.2 与本表一致，差异仅在有效数字。
 
-`best.pt` 的文件大小按 10^6 字节计：exp-3 为 22,552,810 字节，exp-2 为 6,498,410 字节。exp-3 的 mAP@50 比 exp-2 高 16.96 个百分点，相对高 49.6%；mAP@50-95 高 11.30 个百分点。权重大小约为 3.5 倍。
+由 exp-2 至 exp-3，mAP@50 提升 17.0 个百分点，相对提升 49.6%；mAP@50-95 提升 11.3 个百分点。相应代价是 `best.pt` 由 6.5 MB 增至 22.6 MB，约为 3.5 倍。
 
-两组都训练 100 轮，`patience=20`，`close_mosaic=10`，`seed=0`。增强相同：mosaic 1.0、mixup 0.1、degrees 5、translate 0.1、scale 0.5、fliplr 0.5，HSV 为 0.015 / 0.7 / 0.4。到最佳轮时，exp-3 累计约 4.8 小时，exp-2 累计约 1.7 小时。跑满 100 轮后，`results.csv` 记录的累计时间分别约为 5.5 小时和 2.1 小时。
+训练统一进行 100 个 epoch，`patience=20`，`close_mosaic=10`。两组采用相同的数据增强：mosaic 1.0、mixup 0.1、degrees 5、translate 0.1、scale 0.5、fliplr 0.5；主要差异为模型、输入尺寸与 batch。达到最佳轮次的累计训练时间约为 4.8 小时，exp-2 约为 1.7 小时。
 
-两组同时改了模型、输入尺寸和 batch，日志里的差距不能单独记到其中一项上。
+实验未进行严格的单变量消融，因此不能将全部提升单独归因于 960 输入或模型容量。更准确的结论是：更大的模型、更高的输入分辨率，以及相应的训练配置共同形成了上述结果。
 
 `train_det.py` 的默认值已经是 YOLOv8s、960、batch 8。`eval_det.py` 的默认 `imgsz` 仍是 640，评估 exp-3 时要显式传入 `--imgsz 960`。
 
